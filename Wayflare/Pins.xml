@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Frame name="WayflareLocationPinTemplate" mixin="WayflareLocationPinMixin"
+           virtual="true" enableMouse="true">
+        <Size x="24" y="24"/>
+    </Frame>
+</Ui>
