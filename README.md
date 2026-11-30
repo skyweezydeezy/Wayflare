@@ -1,9 +1,9 @@
 # Wayflare
-**NPC & quest atlas for World of Warcraft: Forever**
+**Build and share your NPC atlas in World of Warcraft: Forever**
 
-[**Download Wayflare-0.1.1.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.1.1.zip)
+[**Download Wayflare-0.2.0.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.2.0.zip)
 
-Wayflare adds location markers to the native World Map and a searchable atlas for finding an NPC, a quest giver, or a service. The preview includes nine starter entries in Elwynn Forest and Durotar. You can save locations on other maps as you explore.
+Speak to NPCs to add their names and locations to your atlas. Wayflare records your character's map position at the time of the conversation, so the pin marks where you met them. The NPC library starts empty. Your existing custom pins carry over.
 
 ## Install
 
@@ -14,40 +14,26 @@ Wayflare adds location markers to the native World Map and a searchable atlas fo
 
 To update, replace the addon folder while the game is closed. WoW keeps saved locations in its own SavedVariables folder.
 
-## Layout and controls
+## Learn and share
 
-The atlas is a draggable dark navy panel with a mint title and color-coded symbols. The native map stays interactive alongside it. Drag the **WAYFLARE** header to move the panel.
-
-| Control | What it does |
-| --- | --- |
-| **Wayflare** on the World Map or **`/wf`** | Toggle the atlas. |
-| **Search** | Find a location by NPC name, listed quest name, or zone. |
-| **! Quests**, **+ Services**, **\* Saved** | Filter by category. Gold marks quest NPCs, mint marks services, and violet marks personal pins. |
-| **All zones / Map zone** | Search both starter zones and all saved maps, or narrow the list to the zone map on screen. |
-| **My faction / Both factions** | Toggle faction-specific starter entries. Personal locations remain visible. |
-| **Pins on / off** | Toggle Wayflare map markers. The atlas stays available. |
-| **Result / map pin** | Open the detail card. Clicking a result also switches the map to its zone. |
-| **Set waypoint** | Request a native Blizzard waypoint on supported maps. |
-| **Save targeted NPC** or **`/wf save`** | Stand beside a targeted NPC and save your current position under its name. |
-| **`/wf save My location`** | Save your current position with a custom label. |
-| **Remove saved pin** | Delete the selected personal location. |
-
-Wayflare shows reference locations. Quest availability depends on your character and quest progress. Durotar starter coordinates are labelled as Classic references pending live Forever verification. Names and search text in the built-in data are English.
+- Talk to an NPC to learn them. Quest conversations, vendors, trainers, and flight masters can also be recorded when WoW exposes the NPC and your map coordinates.
+- Open the atlas with `/wf` or the **Wayflare** button on the World Map. Search by NPC name or zone, or click a pin to see its details and request a waypoint.
+- Open **Library** or type `/wf library`. Select **Export**, copy the selected text with Ctrl+C, and send it to a friend as plain text. They paste the full code into the same panel and select **Import**.
+- Import keeps existing locations and skips duplicates with the same name and map. Shared pins are labeled as imported until you speak to that NPC yourself. Codes also include custom pins.
+- Use `/wf save <name>` to drop a custom pin. Select a location and click **Remove location** to delete it from your atlas.
 
 ## Add-on policy
 
-Wayflare is free, ad-free, and distributed with readable Lua and XML. It uses the game's addon UI, map and waypoint APIs. Locations come from a local reference list or player-initiated saves. It has no companion process, networking, automated movement, quest acceptance, or combat actions. Wayflare is an independent addon and has no Blizzard endorsement.
+Wayflare is free, ad-free, and distributed with readable Lua and XML. It uses the game's addon UI, map and waypoint APIs. Locations come from conversations, manual pins, or library codes you choose to import. It has no companion process, networking, automated movement, quest acceptance, or combat actions. Wayflare is an independent addon and has no Blizzard endorsement.
 
 - [Blizzard UI Add-On Development Policy](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)
 - [Blizzard End User License Agreement](https://www.blizzard.com/en-us/legal/08b946df-660a-40e4-a072-1fbde65173b1/blizzard-end-user-license-agreement)
 
 ## Source and packaging
 
-- `Wayflare/Data.lua` is the starter location table.
+- `Wayflare/Library.lua` handles encounter recording and library exchange.
 - `Wayflare/Core.lua` contains the native map provider, atlas UI, and local saves.
 - `Wayflare/Pins.xml` declares the map pin template.
 - Run `python3 scripts/package.py` to reproduce an install ZIP.
 
-Starter location references: [Elwynn quest NPCs](https://wow4ever.quest/en/quests/report-to-goldshire), [Elwynn services](https://pullwise.gg/forever/zones/elwynn-forest), and [Durotar reference coordinates](https://forevermastery.com/en/npcs/category/durotar).
-
-Version 0.1.1 targets Forever interface 16001. Live-client smoke testing is pending.
+Version 0.2.0 targets Forever interface 16001. Live-client smoke testing is pending.

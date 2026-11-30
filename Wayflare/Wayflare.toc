@@ -1,12 +1,12 @@
 ## Interface: 16001
 ## Title: |cff62efd5Wayflare|r
-## Notes: Search NPCs and quest givers and mark their locations on the world map.
+## Notes: Learn NPC locations through conversations and share your library.
 ## Author: SWD
-## Version: 0.1.1
+## Version: 0.2.0
 ## IconTexture: Interface\AddOns\Wayflare\AddonIcon
 ## OptionalDeps: Blizzard_WorldMap
 ## SavedVariables: WayflareDB
 
-Data.lua
+Library.lua
 Core.lua
 Pins.xml

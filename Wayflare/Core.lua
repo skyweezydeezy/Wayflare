@@ -8,12 +8,13 @@ local accents = {
     all = {0.38, 0.94, 0.84},
     quest = {1, 0.76, 0.36},
     service = {0.38, 0.94, 0.84},
+    npc = {0.58, 0.77, 1},
     saved = {0.81, 0.66, 1},
 }
-local symbols = {quest = "!", service = "+", saved = "*"}
-local categoryNames = {quest = "Quest giver", service = "Service NPC", saved = "Saved location"}
+local symbols = {quest = "!", service = "+", npc = "•", saved = "*"}
+local categoryNames = {quest = "Quest giver", service = "Service NPC", npc = "NPC", saved = "Saved location"}
 local pinTemplate = "WayflareLocationPinTemplate"
-local refresh, choose, openAtlas, saveLocation
+local refresh, choose, openAtlas
 
 local function say(message)
     print("|cff62efd5Wayflare|r  " .. message)
@@ -21,7 +22,7 @@ end
 
 local function zoneName(id)
     local info = C_Map.GetMapInfo(id)
-    return info and info.name or atlas.zones[id] or ("Map " .. id)
+    return info and info.name or ("Map " .. id)
 end
 
 local function location(entry)
@@ -59,9 +60,6 @@ end
 local function visible(entry, mapID)
     if mapID and entry[1] ~= mapID then return false end
     if category ~= "all" and entry[5] ~= category then return false end
-    if not WayflareDB.allFactions and entry[6] and entry[6] ~= UnitFactionGroup("player") then
-        return false
-    end
     if query == "" then return true end
     local searchable = entry[4] .. " " .. zoneName(entry[1]) .. " " .. (entry[7] or "")
     return searchable:lower():find(query, 1, true) ~= nil
@@ -69,7 +67,7 @@ end
 
 local function collect(mapID)
     local matches = {}
-    for _, entries in ipairs({atlas.entries, WayflareDB.saved}) do
+    for _, entries in ipairs({WayflareDB.learned, WayflareDB.saved}) do
         for _, entry in ipairs(entries) do
             if visible(entry, mapID) then matches[#matches + 1] = entry end
         end
@@ -127,7 +125,6 @@ function WayflareLocationPinMixin:OnMouseEnter()
     GameTooltip:AddLine(entry[4], 1, 0.9, 0.7, true)
     GameTooltip:AddLine(categoryNames[entry[5]] .. "  |  " .. location(entry), 0.55, 0.9, 0.85)
     if entry[7] and entry[7] ~= "" then GameTooltip:AddLine(entry[7], 0.86, 0.88, 0.92, true) end
-    if entry[8] then GameTooltip:AddLine("Classic reference. Verify in Forever.", 1, 0.76, 0.36) end
     GameTooltip:Show()
 end
 
@@ -150,14 +147,9 @@ local function drawDetails()
     pane.name:SetText(selected and selected[4] or "Select an NPC or map pin")
     pane.coords:SetText(selected and (zoneName(selected[1]) .. "   /   " .. location(selected)) or "")
     local note = selected and selected[7] or ""
-    if selected and selected[8] then
-        note = (note ~= "" and (note .. "\n") or "") .. "Classic reference. Verify in Forever."
-    end
     pane.note:SetText(note)
     pane.waypoint:SetEnabled(selected ~= nil)
-    local isSaved = selected ~= nil and selected[5] == "saved"
-    pane.remove:SetShown(isSaved)
-    pane.save:SetShown(not isSaved)
+    pane.remove:SetShown(selected ~= nil)
 end
 
 local function drawRows()
@@ -165,7 +157,7 @@ local function drawRows()
     local activeMap = map:GetMapID()
     results = collect(pane.thisMap and activeMap or nil)
     offset = math.max(0, math.min(offset, #results - pageSize))
-    pane.count:SetText(#results == 0 and "No matches. Try All zones or clear your search." or
+    pane.count:SetText(#results == 0 and "No locations. Speak to an NPC or import a library." or
         string.format("%d–%d of %d locations", offset + 1, math.min(offset + pageSize, #results), #results))
     for index, row in ipairs(rows) do
         local entry = results[offset + index]
@@ -197,6 +189,58 @@ choose = function(entry, navigate)
     pane.status:SetText("")
     if navigate then map:SetMapID(entry[1]) end
     refresh()
+end
+
+local function createLibraryPanel(parent)
+    local panel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    panel:SetPoint("TOPLEFT", 8, -54)
+    panel:SetPoint("BOTTOMRIGHT", -8, 8)
+    panel:SetFrameLevel(parent:GetFrameLevel() + 10)
+    panel:EnableMouse(true)
+    panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
+    panel:SetBackdropColor(0.045, 0.075, 0.105, 1)
+    panel:SetBackdropBorderColor(0.24, 0.48, 0.49, 1)
+    panel:Hide()
+
+    label(panel, "GameFontNormalLarge", 12, -12, "Share locations")
+    local help = label(panel, "GameFontHighlightSmall", 12, -38,
+        "Export to copy your library, or replace this text with a friend's code and select Import.")
+    help:SetWidth(275)
+    button(panel, 276, -8, 25, 24, "X", function() panel:Hide() end)
+
+    local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 12, -75)
+    scroll:SetPoint("BOTTOMRIGHT", -32, 104)
+    local edit = CreateFrame("EditBox", nil, scroll)
+    edit:SetMultiLine(true)
+    edit:SetAutoFocus(false)
+    edit:SetFontObject(GameFontHighlightSmall)
+    edit:SetWidth(266)
+    edit:SetHeight(305)
+    edit:SetTextInsets(4, 4, 4, 4)
+    edit:SetScript("OnEscapePressed", edit.ClearFocus)
+    scroll:SetScrollChild(edit)
+    fill(scroll, "BACKGROUND", 0.02, 0.04, 0.06, 1)
+
+    local status = label(panel, "GameFontHighlightSmall", 12, -444)
+    status:SetWidth(285)
+    button(panel, 12, -401, 140, 26, "Export", function()
+        local code, errorMessage = atlas.ExportLibrary(WayflareDB.learned, WayflareDB.saved)
+        if not code then status:SetText(errorMessage); return end
+        edit:SetText(code)
+        edit:SetFocus()
+        edit:HighlightText()
+        status:SetText("Press Ctrl+C to copy, then send the code to a friend.")
+    end)
+    button(panel, 161, -401, 140, 26, "Import", function()
+        local added, skipped = atlas.ImportLibrary(edit:GetText(), WayflareDB.learned, WayflareDB.saved)
+        if not added then status:SetText(skipped); return end
+        edit:ClearFocus()
+        status:SetText(string.format("Imported %d locations. Skipped %d duplicates.", added, skipped))
+        refresh()
+    end)
+    panel:SetScript("OnHide", function() edit:ClearFocus() end)
+    return panel
 end
 
 local function createAtlas()
@@ -231,7 +275,7 @@ local function createAtlas()
     search:SetMaxLetters(100)
     search:SetScript("OnEscapePressed", search.ClearFocus)
     search:SetScript("OnEnterPressed", search.ClearFocus)
-    local placeholder = label(search, "GameFontDisableSmall", 2, -8, "Search NPC, quest, or zone")
+    local placeholder = label(search, "GameFontDisableSmall", 2, -8, "Search NPC or zone")
     search:SetScript("OnTextChanged", function(self)
         query = self:GetText():lower():match("^%s*(.-)%s*$")
         placeholder:SetShown(self:GetText() == "")
@@ -257,11 +301,8 @@ local function createAtlas()
         self:SetText(pane.thisMap and "Map zone" or "All zones")
         drawRows()
     end)
-    button(pane, 115, -128, 95, 23, WayflareDB.allFactions and "Both factions" or "My faction", function(self)
-        WayflareDB.allFactions = not WayflareDB.allFactions
-        offset = 0
-        self:SetText(WayflareDB.allFactions and "Both factions" or "My faction")
-        refresh()
+    button(pane, 115, -128, 95, 23, "Library", function()
+        pane.library:SetShown(not pane.library:IsShown())
     end)
     button(pane, 216, -128, 98, 23, WayflareDB.pins and "Pins on" or "Pins off", function(self)
         WayflareDB.pins = not WayflareDB.pins
@@ -301,13 +342,11 @@ local function createAtlas()
     pane.waypoint = button(pane, 14, -501, 145, 26, "Set waypoint", function()
         if selected then waypoint(selected) end
     end)
-    pane.save = button(pane, 166, -501, 148, 26, "Save targeted NPC", function()
-        saveLocation("")
-    end)
-    pane.remove = button(pane, 166, -501, 148, 26, "Remove saved pin", function()
-        for index, entry in ipairs(WayflareDB.saved) do
+    pane.remove = button(pane, 166, -501, 148, 26, "Remove location", function()
+        local entries = selected[5] == "saved" and WayflareDB.saved or WayflareDB.learned
+        for index, entry in ipairs(entries) do
             if entry == selected then
-                table.remove(WayflareDB.saved, index)
+                table.remove(entries, index)
                 selected = nil
                 refresh()
                 break
@@ -316,6 +355,7 @@ local function createAtlas()
     end)
     pane.status = label(pane, "GameFontHighlightSmall", 16, -536, "")
     pane.status:SetTextColor(0.38, 0.94, 0.84)
+    pane.library = createLibraryPanel(pane)
 end
 
 local function attachMap()
@@ -366,33 +406,20 @@ openAtlas = function()
     end
 end
 
-saveLocation = function(name)
+local function saveLocation(name)
     if name == "" then
-        if UnitExists("target") and not UnitIsPlayer("target") then
-            local targetName = UnitName("target")
-            if not (issecretvalue and issecretvalue(targetName)) then name = targetName or "" end
-        end
-        if name == "" then
-            say("Target an NPC or type /wayflare save followed by a location name.")
-            return
-        end
+        say("Use /wf save followed by a name to save a custom pin.")
+        return
     end
     name = name:gsub("|", ""):sub(1, 80)
     if name == "" then return end
-    local id = C_Map.GetBestMapForUnit("player")
-    local position = id and C_Map.GetPlayerMapPosition(id, "player")
-    if (issecretvalue and issecretvalue(position)) or not position then
+    local id, x, y = atlas.GetLocation()
+    if not id then
         say("Your current map position is unavailable.")
         return
     end
-    local x, y = position:GetXY()
-    if issecretvalue and (issecretvalue(x) or issecretvalue(y)) then
-        say("Your current map position is unavailable.")
-        return
-    end
-    if not x or not y or x < 0 or x > 1 or y < 0 or y > 1 then return end
     local saved = WayflareDB.saved
-    local entry = {id, x * 100, y * 100, name, "saved", nil, "Recorded at your position."}
+    local entry = {id, x, y, name, "saved", nil, "Recorded at your position."}
     for index, old in ipairs(saved) do
         if old[1] == id and old[4]:lower() == name:lower() then
             saved[index] = entry
@@ -412,11 +439,39 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
+local interactions = {
+    GOSSIP_SHOW = "npc",
+    QUEST_GREETING = "quest",
+    QUEST_DETAIL = "quest",
+    QUEST_PROGRESS = "quest",
+    QUEST_COMPLETE = "quest",
+    MERCHANT_SHOW = "service",
+    TRAINER_SHOW = "service",
+    TAXIMAP_OPENED = "service",
+}
+for event in pairs(interactions) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" and name == addonName then
         if type(WayflareDB) ~= "table" then WayflareDB = {} end
         if type(WayflareDB.saved) ~= "table" then WayflareDB.saved = {} end
+        if type(WayflareDB.learned) ~= "table" then WayflareDB.learned = {} end
         if WayflareDB.pins == nil then WayflareDB.pins = true end
+    elseif WayflareDB and interactions[event] then
+        local kind = interactions[event]
+        if event == "GOSSIP_SHOW" and C_GossipInfo
+                and C_GossipInfo.GetNumAvailableQuests and C_GossipInfo.GetNumActiveQuests then
+            local available = C_GossipInfo.GetNumAvailableQuests()
+            local active = C_GossipInfo.GetNumActiveQuests()
+            if not (issecretvalue and (issecretvalue(available) or issecretvalue(active)))
+                and ((available or 0) > 0 or (active or 0) > 0) then
+                kind = "quest"
+            end
+        end
+        local entry, isNew = atlas.LearnNPC(kind, WayflareDB.learned)
+        if entry then
+            if isNew then say("Learned " .. entry[4] .. " at " .. location(entry)) end
+            refresh()
+        end
     elseif (event == "PLAYER_LOGIN" or name == "Blizzard_WorldMap") and WayflareDB then
         attachMap()
     end
@@ -427,11 +482,14 @@ SLASH_WAYFLARE2 = "/wf"
 SlashCmdList.WAYFLARE = function(message)
     local command, argument = message:match("^%s*(%S*)%s*(.-)%s*$")
     command = command:lower()
-    if command == "save" then
+    if command == "library" then
+        openAtlas()
+        if pane and pane:IsShown() then pane.library:Show() end
+    elseif command == "save" then
         saveLocation(argument)
     elseif command == "" then
         if pane and pane:IsShown() then pane:Hide() else openAtlas() end
     else
-        say("/wf opens the atlas. /wf save [name] saves your current position.")
+        say("/wf opens the atlas. /wf library shares locations. /wf save <name> adds a custom pin.")
     end
 end
