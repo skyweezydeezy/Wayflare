@@ -2,7 +2,7 @@
 ## Title: |cff62efd5Wayflare|r
 ## Notes: Learn NPC locations through conversations and share your library.
 ## Author: SWD
-## Version: 0.2.0
+## Version: 0.2.1
 ## IconTexture: Interface\AddOns\Wayflare\AddonIcon
 ## OptionalDeps: Blizzard_WorldMap
 ## SavedVariables: WayflareDB

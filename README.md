@@ -1,7 +1,7 @@
 # Wayflare
 **Build and share your NPC atlas in World of Warcraft: Forever**
 
-[**Download Wayflare-0.2.0.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.2.0.zip)
+[**Download Wayflare-0.2.1.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.2.1.zip)
 
 Speak to NPCs to add their names and locations to your atlas. Wayflare records your character's map position at the time of the conversation, so the pin marks where you met them. The NPC library starts empty. Your existing custom pins carry over.
 
@@ -17,7 +17,7 @@ To update, replace the addon folder while the game is closed. WoW keeps saved lo
 ## Learn and share
 
 - Talk to an NPC to learn them. Quest conversations, vendors, trainers, and flight masters can also be recorded when WoW exposes the NPC and your map coordinates.
-- Open the atlas with `/wf` or the **Wayflare** button on the World Map. Search by NPC name or zone, or click a pin to see its details and request a waypoint.
+- Open the atlas with `/wf` or click the gold compass button on the minimap rim. Left-drag the button anywhere on screen. Its position is saved. Use `/wf resetbutton` to return it to the minimap. Search by NPC name or zone, or click a pin to see its details and request a waypoint.
 - Open **Library** or type `/wf library`. Select **Export**, copy the selected text with Ctrl+C, and send it to a friend as plain text. They paste the full code into the same panel and select **Import**.
 - Import keeps existing locations and skips duplicates with the same name and map. Shared pins are labeled as imported until you speak to that NPC yourself. Codes also include custom pins.
 - Use `/wf save <name>` to drop a custom pin. Select a location and click **Remove location** to delete it from your atlas.
@@ -36,4 +36,4 @@ Wayflare is free, ad-free, and distributed with readable Lua and XML. It uses th
 - `Wayflare/Pins.xml` declares the map pin template.
 - Run `python3 scripts/package.py` to reproduce an install ZIP.
 
-Version 0.2.0 targets Forever interface 16001. Live-client smoke testing is pending.
+Version 0.2.1 targets Forever interface 16001. Live-client smoke testing is pending.

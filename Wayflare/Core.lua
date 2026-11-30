@@ -381,12 +381,6 @@ local function attachMap()
         drawRows()
     end
     map:AddDataProvider(provider)
-    local toggle = button(map, 0, 0, 80, 20, "Wayflare", function()
-        if pane:IsShown() then pane:Hide() else openAtlas() end
-    end)
-    toggle:ClearAllPoints()
-    toggle:SetPoint("TOPRIGHT", map, "TOPRIGHT", -38, -24)
-    toggle:SetFrameLevel(map:GetFrameLevel() + 20)
     map:HookScript("OnHide", function() pane:Hide() end)
     return true
 end
@@ -404,6 +398,77 @@ openAtlas = function()
     else
         say("Open the world map and try again.")
     end
+end
+
+local function toggleAtlas()
+    if pane and pane:IsShown() then pane:Hide() else openAtlas() end
+end
+
+local launcher
+
+local function placeLauncher()
+    launcher:ClearAllPoints()
+    local position = WayflareDB.launcherPosition
+    if type(position) == "table" and type(position.x) == "number" and type(position.y) == "number"
+        and position.x >= 0 and position.x <= 1 and position.y >= 0 and position.y <= 1 then
+        launcher:SetPoint("CENTER", UIParent, "BOTTOMLEFT",
+            position.x * UIParent:GetWidth(), position.y * UIParent:GetHeight())
+    elseif Minimap then
+        launcher:SetPoint("CENTER", Minimap, "CENTER", -Minimap:GetWidth() * 0.46, Minimap:GetHeight() * 0.20)
+    else
+        launcher:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -175, -65)
+    end
+end
+
+local function createLauncher()
+    launcher = CreateFrame("Button", "WayflareLauncher", UIParent)
+    launcher:SetSize(28, 28)
+    launcher:SetFrameStrata("HIGH")
+    launcher:SetClampedToScreen(true)
+    launcher:SetMovable(true)
+    launcher:EnableMouse(true)
+    launcher:RegisterForClicks("LeftButtonUp")
+    launcher:RegisterForDrag("LeftButton")
+
+    local logo = launcher:CreateTexture(nil, "ARTWORK")
+    logo:SetPoint("CENTER", 0, 1)
+    logo:SetSize(19, 19)
+    logo:SetTexture("Interface\\AddOns\\Wayflare\\AddonIcon")
+    local mask = launcher:CreateMaskTexture()
+    mask:SetAllPoints(logo)
+    mask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    logo:AddMaskTexture(mask)
+
+    local rim = launcher:CreateTexture(nil, "OVERLAY")
+    rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    rim:SetSize(49, 49)
+    rim:SetPoint("TOPLEFT", 0, 0)
+    launcher:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+
+    launcher:SetScript("OnClick", toggleAtlas)
+    launcher:SetScript("OnDragStart", function(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        self:StartMoving()
+    end)
+    launcher:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local x, y = self:GetCenter()
+        local w, h = UIParent:GetSize()
+        if x and y and w > 0 and h > 0 then
+            WayflareDB.launcherPosition = {x = x / w, y = y / h}
+        end
+        placeLauncher()
+    end)
+    launcher:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+        GameTooltip:AddLine("Wayflare", 1, 0.82, 0)
+        GameTooltip:AddLine("Click to open the NPC atlas. Drag to move.", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    launcher:SetScript("OnLeave", function(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end)
+    placeLauncher()
 end
 
 local function saveLocation(name)
@@ -472,7 +537,10 @@ events:SetScript("OnEvent", function(_, event, name)
             if isNew then say("Learned " .. entry[4] .. " at " .. location(entry)) end
             refresh()
         end
-    elseif (event == "PLAYER_LOGIN" or name == "Blizzard_WorldMap") and WayflareDB then
+    elseif event == "PLAYER_LOGIN" and WayflareDB then
+        createLauncher()
+        attachMap()
+    elseif event == "ADDON_LOADED" and name == "Blizzard_WorldMap" and WayflareDB then
         attachMap()
     end
 end)
@@ -487,9 +555,12 @@ SlashCmdList.WAYFLARE = function(message)
         if pane and pane:IsShown() then pane.library:Show() end
     elseif command == "save" then
         saveLocation(argument)
+    elseif command == "resetbutton" then
+        WayflareDB.launcherPosition = nil
+        if launcher then placeLauncher() end
     elseif command == "" then
-        if pane and pane:IsShown() then pane:Hide() else openAtlas() end
+        toggleAtlas()
     else
-        say("/wf opens the atlas. /wf library shares locations. /wf save <name> adds a custom pin.")
+        say("/wf opens the atlas. /wf library shares locations. /wf save <name> adds a custom pin. /wf resetbutton puts the button back on the minimap.")
     end
 end
