@@ -2,7 +2,8 @@
 ## Title: |cff62efd5Wayflare|r
 ## Notes: Search NPCs and quest givers and mark their locations on the world map.
 ## Author: SWD
-## Version: 0.1.0
+## Version: 0.1.1
+## IconTexture: Interface\AddOns\Wayflare\AddonIcon
 ## OptionalDeps: Blizzard_WorldMap
 ## SavedVariables: WayflareDB
 

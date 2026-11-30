@@ -12,6 +12,11 @@ destination = root / "downloads" / f"Wayflare-{version}.zip"
 destination.parent.mkdir(exist_ok=True)
 files = [toc.name, *(line for line in manifest.splitlines() if line and not line.startswith("#"))]
 
+icon = re.search(r"^## IconTexture: (.+)$", manifest, re.MULTILINE)
+if icon:
+    texture_name = icon.group(1).strip().rsplit(chr(92), 1)[-1]
+    files.append(f"{texture_name}.tga")
+
 with ZipFile(destination, "w") as archive:
     for name in files:
         info = ZipInfo(f"Wayflare/{name}")

@@ -1,7 +1,7 @@
 # Wayflare
 **NPC & quest atlas for World of Warcraft: Forever**
 
-[**Download Wayflare-0.1.0.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.1.0.zip)
+[**Download Wayflare-0.1.1.zip**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.1.1.zip)
 
 Wayflare adds location markers to the native World Map and a searchable atlas for finding an NPC, a quest giver, or a service. The preview includes nine starter entries in Elwynn Forest and Durotar. You can save locations on other maps as you explore.
 
@@ -50,4 +50,4 @@ Wayflare is free, ad-free, and distributed with readable Lua and XML. It uses th
 
 Starter location references: [Elwynn quest NPCs](https://wow4ever.quest/en/quests/report-to-goldshire), [Elwynn services](https://pullwise.gg/forever/zones/elwynn-forest), and [Durotar reference coordinates](https://forevermastery.com/en/npcs/category/durotar).
 
-Version 0.1.0 targets Forever interface 16001. Live-client smoke testing is pending.
+Version 0.1.1 targets Forever interface 16001. Live-client smoke testing is pending.
