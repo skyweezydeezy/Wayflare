@@ -37,11 +37,38 @@ function Find-AddOnsFolder {
     return $folder
 }
 
+function Get-QuestieDBPackage {
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/Questie/QuestieDB/releases/latest'
+    if ($release.tag_name -cnotmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$') {
+        throw 'QuestieDB published an unexpected release version.'
+    }
+    $version = [version]($release.tag_name.Substring(1))
+    $file = "QuestieDB-$version-Forever.zip"
+    $url = "https://github.com/Questie/QuestieDB/releases/download/v$version/$file"
+    $asset = @($release.assets | Where-Object { $_.name -ceq $file -and $_.browser_download_url -ceq $url })
+    if ($asset.Count -ne 1 -or $asset[0].digest -cnotmatch '^sha256:[a-f0-9]{64}$') {
+        throw 'The official QuestieDB Forever ZIP or its SHA-256 digest was not found.'
+    }
+    return @{ Version = $version; Url = $url; Hash = $asset[0].digest.Substring(7) }
+}
+
 function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
-    $base = "https://raw.githubusercontent.com/skyweezydeezy/$Name/refs/heads/main"
-    $latest = Get-AddonVersion (Invoke-WebRequest -UseBasicParsing -Uri "$base/$Name/$Name.toc").Content
+    $digest = $null
+    if ($Name -eq 'QuestieDB') {
+        $package = Get-QuestieDBPackage
+        $latest = $package.Version
+        $url = $package.Url
+        $digest = $package.Hash
+        $tocName = 'QuestieDB_Forever.toc'
+    } else {
+        $base = "https://raw.githubusercontent.com/skyweezydeezy/$Name/refs/heads/main"
+        $tocName = "$Name.toc"
+        $latest = Get-AddonVersion (Invoke-WebRequest -UseBasicParsing -Uri "$base/$Name/$tocName").Content
+        $download = $ZipPath.Replace('{version}', $latest.ToString())
+        $url = "$base/$download"
+    }
     $target = Join-Path $AddOns $Name
-    $toc = Join-Path $target "$Name.toc"
+    $toc = Join-Path $target $tocName
     if (Test-Path -LiteralPath $target) {
         $existing = Get-Item -LiteralPath $target -Force
         if ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -62,20 +89,37 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
     $installed = $false
     try {
         $zip = Join-Path $stage 'addon.zip'
-        $download = $ZipPath.Replace('{version}', $latest.ToString())
-        Invoke-WebRequest -UseBasicParsing -Uri "$base/$download" -OutFile $zip
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+        if ($digest -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ine $digest) {
+            throw 'The QuestieDB download failed its SHA-256 check.'
+        }
         $archive = [IO.Compression.ZipFile]::OpenRead($zip)
         try {
+            $prefix = "$Name/"
             foreach ($entry in $archive.Entries) {
-                if ($entry.FullName -ceq 'README.md' -or $entry.FullName -ceq "$Name/") { continue }
-                $pattern = '^' + [regex]::Escape($Name) + '/([A-Za-z0-9_-]+\.[A-Za-z0-9]+)$'
-                $member = [regex]::Match($entry.FullName, $pattern)
-                if (-not $member.Success) { throw 'Unexpected file in addon archive.' }
-                $destination = Join-Path $ready $member.Groups[1].Value
-                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destination)
+                if ($Name -eq 'RealmPulse' -and $entry.FullName -ceq 'README.md') { continue }
+                if (-not $entry.FullName.StartsWith($prefix, [StringComparison]::Ordinal)) {
+                    throw 'Unexpected path in addon archive.'
+                }
+                $relative = $entry.FullName.Substring($prefix.Length)
+                $path = $relative.TrimEnd('/')
+                if ($relative -eq '') { continue }
+                foreach ($part in $path.Split('/')) {
+                    if ($part -notmatch '^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$' -or $part.EndsWith('.') -or
+                        $part -match '^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\.|$)') {
+                        throw 'Unsafe path in addon archive.'
+                    }
+                }
+                $destination = Join-Path $ready ($path.Replace('/', [IO.Path]::DirectorySeparatorChar))
+                if ($relative.EndsWith('/')) {
+                    [IO.Directory]::CreateDirectory($destination) | Out-Null
+                } else {
+                    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destination)
+                }
             }
         } finally { $archive.Dispose() }
-        $newManifest = Join-Path $ready "$Name.toc"
+        $newManifest = Join-Path $ready $tocName
         if ((Get-AddonVersion ([IO.File]::ReadAllText($newManifest))) -ne $latest) {
             throw "$Name changed while downloading. Run the updater again."
         }
@@ -100,12 +144,26 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
 
 try {
     Assert-GameClosed
+    Write-Host 'Wayflare NPC data by the QuestieDB team and contributors.'
+    Write-Host 'https://github.com/Questie/QuestieDB'
     $addons = Find-AddOnsFolder
     $failed = $false
+    $questieReady = $false
+    try {
+        Update-Addon 'QuestieDB' $addons
+        $questieReady = $true
+    } catch {
+        Write-Host "QuestieDB update failed. $($_.Exception.Message)" -ForegroundColor Red
+        $failed = $true
+    }
     foreach ($addon in @(
         @{ Name = 'Wayflare'; Zip = 'downloads/Wayflare-{version}.zip' },
         @{ Name = 'RealmPulse'; Zip = 'RealmPulse.zip' }
     )) {
+        if ($addon.Name -eq 'Wayflare' -and -not $questieReady) {
+            Write-Host 'Wayflare was skipped because its required QuestieDB dependency could not be verified.'
+            continue
+        }
         try { Update-Addon $addon.Name $addons $addon.Zip }
         catch { Write-Host "$($addon.Name) update failed. $($_.Exception.Message)" -ForegroundColor Red; $failed = $true }
     }
