@@ -61,7 +61,7 @@ local function visible(entry, mapID)
     if mapID and entry[1] ~= mapID then return false end
     if category ~= "all" and entry[5] ~= category then return false end
     if query == "" then return true end
-    local searchable = entry[4] .. " " .. zoneName(entry[1]) .. " " .. (entry[7] or "")
+    local searchable = entry[4] .. " " .. zoneName(entry[1]) .. " " .. (entry[7] or "") .. " " .. (entry[10] or "")
     return searchable:lower():find(query, 1, true) ~= nil
 end
 
@@ -123,6 +123,7 @@ function WayflareLocationPinMixin:OnMouseEnter()
     if not entry then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine(entry[4], 1, 0.9, 0.7, true)
+    if entry[10] then GameTooltip:AddLine(entry[10], 0.85, 0.88, 0.92, true) end
     GameTooltip:AddLine(categoryNames[entry[5]] .. "  |  " .. location(entry), 0.55, 0.9, 0.85)
     if entry[7] and entry[7] ~= "" then GameTooltip:AddLine(entry[7], 0.86, 0.88, 0.92, true) end
     GameTooltip:Show()
@@ -147,7 +148,7 @@ local function drawDetails()
     pane.name:SetText(selected and selected[4] or "Select an NPC or map pin")
     pane.coords:SetText(selected and (zoneName(selected[1]) .. "   /   " .. location(selected)) or "")
     local note = selected and selected[7] or ""
-    pane.note:SetText(note)
+    pane.note:SetText(selected and selected[10] and (selected[10] .. "\n" .. note) or note)
     pane.waypoint:SetEnabled(selected ~= nil)
     pane.remove:SetShown(selected ~= nil)
 end
@@ -168,7 +169,7 @@ local function drawRows()
             row.kind:SetText(symbols[entry[5]])
             row.kind:SetTextColor(color[1], color[2], color[3])
             row.name:SetText(entry[4])
-            row.meta:SetText(zoneName(entry[1]) .. "  /  " .. location(entry))
+            row.meta:SetText(entry[10] or (zoneName(entry[1]) .. "  /  " .. location(entry)))
             row.background:SetColorTexture(0.09, selected == entry and 0.28 or 0.14,
                 selected == entry and 0.28 or 0.18, 1)
         end
@@ -233,10 +234,10 @@ local function createLibraryPanel(parent)
         status:SetText("Press Ctrl+C to copy, then send the code to a friend.")
     end)
     button(panel, 161, -401, 140, 26, "Import", function()
-        local added, skipped = atlas.ImportLibrary(edit:GetText(), WayflareDB.learned, WayflareDB.saved)
+        local added, skipped, enriched = atlas.ImportLibrary(edit:GetText(), WayflareDB.learned, WayflareDB.saved)
         if not added then status:SetText(skipped); return end
         edit:ClearFocus()
-        status:SetText(string.format("Imported %d locations. Skipped %d duplicates.", added, skipped))
+        status:SetText(string.format("Imported %d. Added %d titles. Skipped %d duplicates.", added, enriched, skipped))
         refresh()
     end)
     panel:SetScript("OnHide", function() edit:ClearFocus() end)
@@ -275,7 +276,7 @@ local function createAtlas()
     search:SetMaxLetters(100)
     search:SetScript("OnEscapePressed", search.ClearFocus)
     search:SetScript("OnEnterPressed", search.ClearFocus)
-    local placeholder = label(search, "GameFontDisableSmall", 2, -8, "Search NPC or zone")
+    local placeholder = label(search, "GameFontDisableSmall", 2, -8, "Search name, title, or zone")
     search:SetScript("OnTextChanged", function(self)
         query = self:GetText():lower():match("^%s*(.-)%s*$")
         placeholder:SetShown(self:GetText() == "")
