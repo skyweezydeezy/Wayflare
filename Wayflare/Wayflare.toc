@@ -1,12 +1,13 @@
 ## Interface: 16001
 ## Title: |cff62efd5Wayflare|r
-## Notes: Learn NPC locations through conversations and share your library.
+## Notes: Search QuestieDB NPCs and show their locations on the World Map.
 ## Author: SWD
-## Version: 0.2.2
+## Version: 0.3.0
 ## IconTexture: Interface\AddOns\Wayflare\AddonIcon
+## RequiredDeps: QuestieDB
 ## OptionalDeps: Blizzard_WorldMap
 ## SavedVariables: WayflareDB
 
-Library.lua
+QuestieProvider.lua
 Core.lua
 Pins.xml
