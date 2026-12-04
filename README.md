@@ -1,10 +1,10 @@
 # Wayflare
 **Search QuestieDB NPCs on the World of Warcraft: Forever World Map**
 
-[**One-click Windows installer**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip)
+[**Windows setup**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe)
  · [Manual Wayflare 0.3.1 ZIP](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.3.1.zip)
 
-Extract the installer, close WoW, and double-click **Update WoW AddOns.cmd**. It installs or updates **QuestieDB for Forever**, **Wayflare**, **RealmPulse** and **Coinwise**. It runs on demand and preserves your saved settings. You can create a desktop shortcut to the CMD file.
+Close WoW and run **WoW-AddOns-Setup.exe**. It installs **Wayflare**, **RealmPulse** and **Coinwise**, and downloads **QuestieDB for Forever** from its official release. Your saved settings are kept.
 
 For manual installation, install and enable **[QuestieDB for Forever](https://github.com/Questie/QuestieDB/releases/latest)** and **Wayflare** in `_forever_/Interface/AddOns`, then restart WoW. Wayflare still loads without QuestieDB, but its search tells you to install QuestieDB until you do.
 
@@ -19,7 +19,7 @@ Wayflare no longer learns NPCs or imports and exports location libraries. Existi
 
 ## QuestieDB credits
 
-QuestieDB supplies the NPC data. The upstream addon credits **Code: Logonz** and data contributors **Muehe, TheCrux (BreakBB), Drejjmit, Dyaxler, Cheeq, TechnoHunter, Yttrium**, and the wider Questie and QuestieDB communities. The Windows installer downloads the unmodified Forever package from its authors, verifies its published SHA-256 digest, and retains its license and notices.
+QuestieDB supplies the NPC data. The upstream addon credits **Code: Logonz** and data contributors **Muehe, TheCrux (BreakBB), Drejjmit, Dyaxler, Cheeq, TechnoHunter, Yttrium**, and the wider Questie and QuestieDB communities. The Windows setup downloads the unmodified Forever package from its authors, verifies its published SHA-256 digest, and retains its license and notices.
 
 [QuestieDB source](https://github.com/Questie/QuestieDB) · [Contributors](https://github.com/Questie/QuestieDB/graphs/contributors) · [Licensing and notices](https://github.com/Questie/QuestieDB/blob/master/LICENSE.md)
 
@@ -30,4 +30,4 @@ Wayflare works on its own and also comes in the [WoW AddOns](https://github.com/
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 - [Coinwise](https://github.com/skyweezydeezy/Coinwise): decides what to vendor, auction or keep
 
-The [all-in-one Windows installer](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) installs and updates all three. They don't depend on each other, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
