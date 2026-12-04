@@ -1,16 +1,28 @@
-INSTALL OR UPDATE WAYFLARE, QUESTIEDB FOR FOREVER, AND REALMPULSE
+INSTALL OR UPDATE COINWISE, WAYFLARE, REALMPULSE AND QUESTIEDB FOR FOREVER
 
-1. Extract this ZIP to a folder you can keep. Keep both updater files together.
+1. Extract this ZIP to a folder you can keep. Keep the updater files and the
+   addons folder together.
 2. Close World of Warcraft.
 3. Double-click "Update WoW AddOns.cmd". If prompted, enter your _forever_ folder.
-4. Launch WoW Forever. Enable QuestieDB and Wayflare in AddOns if needed.
+4. Launch WoW Forever. Enable Coinwise, Wayflare, RealmPulse and QuestieDB in
+   AddOns if needed.
 5. For desktop access, right-click the .cmd file and choose Send to > Desktop
    (create shortcut). On Windows 11 this can be under Show more options.
 
-The installer runs only when you open it. It downloads the official QuestieDB
-Forever release directly from its authors and checks its SHA-256 digest before
-installation. It installs Wayflare and RealmPulse from their GitHub projects.
-The game WTF folder and SavedVariables remain in place.
+Run it again any time to update. It only replaces an addon when a newer version
+is available, and your settings in the WTF folder and SavedVariables stay put.
+
+WHAT IT INSTALLS
+- Coinwise: decides what to vendor, auction or keep, and sells it for you.
+- Wayflare: search NPCs and show them on the World Map. Needs QuestieDB.
+- RealmPulse: a movable latency light.
+- QuestieDB for Forever: NPC data that Wayflare reads.
+
+The installer includes copies of Coinwise, Wayflare and RealmPulse. It also checks
+their GitHub projects and installs whichever version is newer. QuestieDB is always
+downloaded from its official Forever release and checked against its published
+SHA-256 digest before installation, so it needs an internet connection. If
+QuestieDB can't be verified, Wayflare is skipped.
 
 To select a different game installation, delete forever-path.txt and run again.
 
