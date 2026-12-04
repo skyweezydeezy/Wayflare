@@ -14,6 +14,28 @@ function Get-AddonVersion([string]$Manifest) {
     return [version]$match.Groups[1].Value
 }
 
+function Get-ZipAddonVersion([string]$ZipPath, [string]$Name) {
+    $archive = [IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        $entry = $archive.GetEntry("$Name/$Name.toc")
+        if (-not $entry) { throw "$Name is missing from $([IO.Path]::GetFileName($ZipPath))." }
+        $reader = New-Object IO.StreamReader($entry.Open())
+        try { return Get-AddonVersion $reader.ReadToEnd() } finally { $reader.Dispose() }
+    } finally { $archive.Dispose() }
+}
+
+# Copies shipped inside the installer, in the addons folder next to this script.
+function Get-BundledPackage([string]$Name) {
+    $folder = Join-Path $PSScriptRoot 'addons'
+    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { return $null }
+    $best = $null
+    foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter "$Name-*.zip" -File)) {
+        try { $version = Get-ZipAddonVersion $file.FullName $Name } catch { continue }
+        if (-not $best -or $version -gt $best.Version) { $best = @{ Version = $version; Path = $file.FullName } }
+    }
+    return $best
+}
+
 function Find-AddOnsFolder {
     $settings = Join-Path $PSScriptRoot 'forever-path.txt'
     if (Test-Path -LiteralPath $settings) {
@@ -54,6 +76,7 @@ function Get-QuestieDBPackage {
 
 function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
     $digest = $null
+    $source = $null
     if ($Name -eq 'QuestieDB') {
         $package = Get-QuestieDBPackage
         $latest = $package.Version
@@ -63,9 +86,20 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
     } else {
         $base = "https://raw.githubusercontent.com/skyweezydeezy/$Name/refs/heads/main"
         $tocName = "$Name.toc"
-        $latest = Get-AddonVersion (Invoke-WebRequest -UseBasicParsing -Uri "$base/$Name/$tocName").Content
-        $download = $ZipPath.Replace('{version}', $latest.ToString())
-        $url = "$base/$download"
+        $bundled = Get-BundledPackage $Name
+        $latest = $null
+        try {
+            $latest = Get-AddonVersion (Invoke-WebRequest -UseBasicParsing -Uri "$base/$Name/$tocName").Content
+            $download = $ZipPath.Replace('{version}', $latest.ToString())
+            $url = "$base/$download"
+        } catch {
+            if (-not $bundled) { throw }
+        }
+        # Use whichever is newer: GitHub or the copy included with this installer.
+        if ($bundled -and (-not $latest -or $bundled.Version -gt $latest)) {
+            $latest = $bundled.Version
+            $source = $bundled.Path
+        }
     }
     $target = Join-Path $AddOns $Name
     $toc = Join-Path $target $tocName
@@ -89,7 +123,11 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
     $installed = $false
     try {
         $zip = Join-Path $stage 'addon.zip'
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+        if ($source) {
+            Copy-Item -LiteralPath $source -Destination $zip
+        } else {
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+        }
         if ($digest -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ine $digest) {
             throw 'The QuestieDB download failed its SHA-256 check.'
         }
@@ -158,7 +196,8 @@ try {
     }
     foreach ($addon in @(
         @{ Name = 'Wayflare'; Zip = 'downloads/Wayflare-{version}.zip' },
-        @{ Name = 'RealmPulse'; Zip = 'RealmPulse.zip' }
+        @{ Name = 'RealmPulse'; Zip = 'RealmPulse.zip' },
+        @{ Name = 'Coinwise'; Zip = 'downloads/Coinwise-{version}.zip' }
     )) {
         if ($addon.Name -eq 'Wayflare' -and -not $questieReady) {
             Write-Host 'Wayflare was skipped because its required QuestieDB dependency could not be verified.'

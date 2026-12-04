@@ -4,7 +4,7 @@
 [**One-click Windows installer**](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Update-WoW-AddOns.zip)
  · [Manual Wayflare 0.3.0 ZIP](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.3.0.zip)
 
-Extract the installer, close WoW, and double-click **Update WoW AddOns.cmd**. It installs or updates **QuestieDB for Forever**, **Wayflare**, and **RealmPulse**. It runs on demand and preserves your saved settings. You can create a desktop shortcut to the CMD file.
+Extract the installer, close WoW, and double-click **Update WoW AddOns.cmd**. It installs or updates **QuestieDB for Forever**, **Wayflare**, **RealmPulse**, and **Coinwise**. It runs on demand and preserves your saved settings. You can create a desktop shortcut to the CMD file.
 
 For manual installation, install and enable **[QuestieDB for Forever](https://github.com/Questie/QuestieDB/releases/latest)** and **Wayflare** in `_forever_/Interface/AddOns`, then restart WoW.
 
