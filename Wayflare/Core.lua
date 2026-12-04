@@ -103,7 +103,7 @@ function WayflareLocationPinMixin:OnMouseEnter()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine(entry[4], 1, 0.9, 0.7, true)
     if entry[5] and entry[5] ~= "" then GameTooltip:AddLine(entry[5], 0.85, 0.88, 0.92, true) end
-    GameTooltip:AddLine("QuestieDB  |  " .. location(entry), 0.55, 0.9, 0.85)
+    GameTooltip:AddLine((entry[6] or "Wayflare") .. "  |  " .. location(entry), 0.55, 0.9, 0.85)
     GameTooltip:Show()
 end
 
@@ -134,7 +134,7 @@ local function drawRows()
     local activeMap = map:GetMapID()
     local results = collect(pane.thisMap and activeMap or nil)
     offset = math.max(0, math.min(offset, #results - pageSize))
-    pane.count:SetText(#results == 0 and (searchStatus ~= "" and searchStatus or "No matching QuestieDB locations.") or
+    pane.count:SetText(#results == 0 and (searchStatus ~= "" and searchStatus or "No matching NPC locations.") or
         string.format("%d–%d of %d locations", offset + 1, math.min(offset + pageSize, #results), #results))
     for index, row in ipairs(rows) do
         local entry = results[offset + index]
@@ -204,10 +204,10 @@ local function createAtlas()
         query = self:GetText():lower():match("^%s*(.-)%s*$")
         placeholder:SetShown(self:GetText() == "")
         offset, selected, matches = 0, nil, {}
-        searchStatus = query == "" and "Type an NPC name or title to search." or "Searching QuestieDB…"
+        searchStatus = query == "" and "Type an NPC name or title to search." or "Searching NPCs…"
         pane.status:SetText("")
         refresh()
-        atlas.SearchQuestie(query, function(entries, message)
+        atlas.SearchNpcs(query, function(entries, message)
             matches, searchStatus = entries, message or ""
             refresh()
         end)
@@ -409,6 +409,6 @@ SlashCmdList.WAYFLARE = function(message)
     elseif command == "" then
         toggleAtlas()
     else
-        say("/wf opens the QuestieDB atlas. /wf resetbutton returns the button to the minimap.")
+        say("/wf opens the NPC atlas. /wf resetbutton returns the button to the minimap.")
     end
 end
