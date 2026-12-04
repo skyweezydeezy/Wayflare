@@ -23,7 +23,7 @@ function atlas.SearchQuestie(query, done)
     if query == "" then return end
     local npc = getProvider()
     if not npc then
-        done({}, "QuestieDB for WoW Forever is unavailable.")
+        done({}, "Wayflare needs QuestieDB for WoW Forever. Install and enable it, then reload.")
         return
     end
     local ids = npc.GetAllIds()
