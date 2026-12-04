@@ -1,13 +1,15 @@
 ## Interface: 16001
 ## Title: |cff62efd5Wayflare|r
-## Notes: Search QuestieDB NPCs and show their locations on the World Map.
+## Notes: Search NPCs and show their locations on the World Map. Works on its own; uses QuestieDB when installed.
 ## Author: SWD
-## Version: 0.3.1
+## Version: 0.4.0
 ## IconTexture: Interface\AddOns\Wayflare\AddonIcon
 ## OptionalDeps: QuestieDB, Blizzard_WorldMap
 ## SavedVariables: WayflareDB
+## X-License: GPL-3.0
 ## X-Website: https://github.com/skyweezydeezy/Wayflare
 
-QuestieProvider.lua
+NpcData.lua
+Search.lua
 Core.lua
 Pins.xml
