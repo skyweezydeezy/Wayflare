@@ -1,10 +1,10 @@
 # Wayflare
 **Search NPCs on the World of Warcraft: Forever World Map**
 
-[**Windows setup**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe)
+[**Windows setup**](https://github.com/skyweezydeezy/ForeverAddons/releases/latest/download/ForeverAddons-Setup.exe)
  · [Manual Wayflare 0.4.0 ZIP](https://github.com/skyweezydeezy/Wayflare/raw/refs/heads/main/downloads/Wayflare-0.4.0.zip)
 
-Close WoW and run **WoW-AddOns-Setup.exe**. It installs **Wayflare**, **RealmPulse** and **Coinwise**, and downloads **QuestieDB for Forever** from its official release. Your saved settings are kept.
+Close WoW and run **ForeverAddons-Setup.exe**. It installs Wayflare and the rest of the Forever Addons family, and downloads **QuestieDB for Forever** from its official release. Your saved settings are kept.
 
 For manual installation, extract **Wayflare** into `_forever_/Interface/AddOns` and restart WoW. Wayflare works on its own: it ships its own NPC data. If **[QuestieDB for Forever](https://github.com/Questie/QuestieDB/releases/latest)** is also installed, Wayflare searches it instead so you get QuestieDB's latest updates.
 
@@ -27,14 +27,14 @@ QuestieDB supplies the NPC data. The upstream addon credits **Code: Logonz** and
 
 [QuestieDB source](https://github.com/Questie/QuestieDB) · [Contributors](https://github.com/Questie/QuestieDB/graphs/contributors) · [Licensing and notices](https://github.com/Questie/QuestieDB/blob/master/LICENSE.md)
 
-## Part of the WoW AddOns family
+## Part of the Forever Addons family
 
-Wayflare works on its own and also comes in the [WoW AddOns](https://github.com/skyweezydeezy/WoW-AddOns) bundle with:
+Wayflare works on its own and also comes in the [Forever Addons](https://github.com/skyweezydeezy/ForeverAddons) bundle with:
 
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 - [Coinwise](https://github.com/skyweezydeezy/Coinwise): decides what to vendor, auction or keep
 
-The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/ForeverAddons/releases/latest/download/ForeverAddons-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
 
 ## License
 
